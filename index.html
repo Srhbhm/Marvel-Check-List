@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marvel Check List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Comic-book briefing: dark ink page, red + gold accents, halftone; two tabs of "issues" to tick */
+  --ink: #0d0f1a;
+  --panel: #171a2b;
+  --panel-2: #20243a;
+  --red: #e2232a;
+  --gold: #f6c537;
+  --paper: #f3eee2;
+  --muted: #9aa0bd;
+  --green: #3ecf8e;
+  --display: "Bangers", "Impact", sans-serif;
+  --label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--ink);
+  background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1.4px);
+  background-size: 9px 9px;
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 64px; display: flex; flex-direction: column; gap: 20px; }
+
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tabs a { text-align: center; text-decoration: none; font-family: var(--display); font-size: 24px; letter-spacing: .04em; padding: 8px 10px; border: 3px solid #000; box-shadow: 4px 4px 0 #000; background: var(--panel); color: var(--paper); }
+.tabs a[aria-selected="true"] { background: var(--gold); color: var(--ink); }
+.tabs a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+header { position: relative; padding: 20px 20px 18px; background: var(--red); border: 3px solid #000; box-shadow: 6px 6px 0 #000; transform: rotate(-0.6deg); }
+header.alt { background: #1f4fd1; }
+header .kicker { font-family: var(--label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: #fff; opacity: .9; }
+header h1 { font-family: var(--display); font-weight: 400; font-size: clamp(42px, 11vw, 68px); line-height: .92; margin: 6px 0 8px; letter-spacing: .02em; color: #fff; text-shadow: 3px 3px 0 #000; text-wrap: balance; }
+header p { margin: 0; color: #fff; max-width: 52ch; font-weight: 500; }
+
+.hud { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { background: var(--panel); border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.tile .lab { font-family: var(--label); text-transform: uppercase; letter-spacing: .1em; font-size: 13px; color: var(--muted); font-weight: 600; }
+.tile .big { font-family: var(--display); font-size: 44px; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
+.tile .sub { font-size: 13px; color: var(--muted); }
+.bar { grid-column: 1 / -1; height: 18px; background: var(--panel-2); border: 3px solid #000; position: relative; overflow: hidden; }
+.bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: repeating-linear-gradient(45deg, var(--gold) 0 10px, #e9b21f 10px 20px); transition: width .35s ease; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.chip { font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; padding: 2px 8px; border: 2px solid #000; white-space: nowrap; }
+.chip.must { background: var(--red); color: #fff; }
+.chip.recap { background: var(--paper); color: var(--ink); }
+.chip.bonus { background: var(--panel-2); color: var(--gold); border-color: var(--gold); }
+.chip.dd { background: var(--gold); color: var(--ink); }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.filters button { font-family: var(--label); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; background: var(--panel); color: var(--paper); border: 2px solid #000; box-shadow: 3px 3px 0 #000; padding: 6px 12px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+.filters button:focus-visible, .item input:focus-visible + .box { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.sec { display: flex; flex-direction: column; gap: 10px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 32px; letter-spacing: .03em; margin: 0; color: var(--gold); text-shadow: 2px 2px 0 #000; }
+.sec-count { font-family: var(--label); font-weight: 700; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sec-note { margin: -4px 0 2px; font-size: 14px; color: var(--muted); max-width: 60ch; }
+
+ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.item { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; background: var(--panel); border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 12px; cursor: pointer; transition: transform .12s ease, background .2s; }
+.item.compact { padding: 9px 12px; align-items: center; }
+.item:hover { transform: translate(-1px,-1px); }
+.item input { position: absolute; opacity: 0; pointer-events: none; }
+.box { width: 40px; height: 40px; border: 3px solid #000; background: var(--paper); display: grid; place-items: center; font-family: var(--display); font-size: 20px; color: var(--ink); }
+.item.done { background: #12251f; }
+.item.done .box { background: var(--green); }
+.item.done .box::after { content: "✓"; font-family: var(--body); font-weight: 700; font-size: 24px; }
+.item.done .box .n { display: none; }
+.item.done .title { text-decoration: line-through; text-decoration-color: var(--green); text-decoration-thickness: 2px; opacity: .75; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.title { font-family: var(--label); font-weight: 700; font-size: 20px; line-height: 1.15; }
+.meta { font-family: var(--label); font-weight: 600; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .05em; }
+.why { margin: 4px 0 0; font-size: 15px; color: #cfd2e4; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.item.bonus-item { border-style: dashed; border-color: var(--gold); }
+.item.final-item { background: var(--gold); color: var(--ink); }
+.item.final-item .meta { color: #4a3b10; }
+
+.final { background: var(--gold); color: var(--ink); border: 3px solid #000; box-shadow: 6px 6px 0 #000; padding: 18px; display: flex; flex-direction: column; gap: 4px; transform: rotate(0.5deg); }
+.final .t { font-family: var(--display); font-size: 36px; line-height: 1; }
+.final .d { font-family: var(--label); font-weight: 700; font-size: 17px; text-transform: uppercase; letter-spacing: .06em; }
+
+.foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.foot button { background: none; border: 2px solid var(--muted); color: var(--muted); font-family: var(--label); font-weight: 700; text-transform: uppercase; padding: 4px 10px; cursor: pointer; }
+/* universe stripes */
+.item[data-u="mcu"] { border-left: 8px solid var(--red); }
+.item[data-u="fox"] { border-left: 8px solid #3b82f6; }
+.item[data-u="sony"] { border-left: 8px solid #ff7a29; }
+.item[data-u="tv"] { border-left: 8px solid #8a8fa6; }
+.item.bonus-item[data-u] { border-left-style: dashed; }
+.uni { display: inline-flex; align-items: center; gap: 6px; font-family: var(--label); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--paper); }
+.uni i { width: 14px; height: 14px; border: 2px solid #000; display: inline-block; }
+.info { background: var(--panel); border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.info h3 { font-family: var(--display); font-weight: 400; font-size: 24px; letter-spacing: .03em; margin: 0; color: var(--gold); }
+.info p { margin: 0; font-size: 15px; color: #cfd2e4; max-width: 62ch; }
+.info ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #cfd2e4; }
+.info b { color: var(--paper); }
+.unis { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.sec.detour { border: 3px dashed var(--gold); padding: 12px; background: rgba(246,197,55,0.06); }
+.sec.detour h2 { font-size: 26px; }
+.detour-tag { font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 13px; color: var(--ink); background: var(--gold); padding: 2px 8px; border: 2px solid #000; align-self: flex-start; }
+.chip.u-fox { background: #3b82f6; color: #fff; }
+.chip.u-sony { background: #ff7a29; color: #000; }
+.chip.u-tv { background: #8a8fa6; color: #000; }
+.note { margin: 0; font-size: 15px; color: #cfd2e4; line-height: 1.7; background: var(--panel); border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 12px 14px; }
+.chip.k-film { background: var(--paper); color: var(--ink); }
+.chip.k-serie { background: transparent; color: var(--gold); border-color: var(--gold); }
+.chip.soft-chip { background: #2c3150; color: #c3c8e6; border-color: #000; }
+.item.soft { background: #121524; border-style: dashed; border-color: #4a5075; box-shadow: none; }
+.item.soft .title { color: #c3c8e6; font-weight: 600; }
+.item.soft .box { background: #c3c8e6; }
+.item.soft.done { background: #12251f; }
+.note p { margin: 0; }
+.note { display: flex; flex-direction: column; gap: 8px; }
+.item.compact .tags { margin-top: 4px; }
+.hidden { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } header, .final { transform: none; } }
+@media (max-width: 400px) { .tile .big { font-size: 36px; } .title { font-size: 18px; } .tabs a { font-size: 20px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" role="tablist" aria-label="Listes">
+    <a href="#doomsday" role="tab" id="tab-doomsday" aria-selected="true">Ready for Doomsday</a>
+    <a href="#complet" role="tab" id="tab-complet" aria-selected="false">Marvel Universe</a>
+  </nav>
+
+  <header id="hdr">
+    <div class="kicker" id="kicker">Dossier de mission · Agent Sarah</div>
+    <h1 id="h1">Mission Doomsday</h1>
+    <p id="intro"></p>
+  </header>
+
+  <section class="hud" aria-label="Progression">
+    <div class="tile">
+      <span class="lab">Missions accomplies</span>
+      <span class="big" id="count">0</span>
+      <span class="sub" id="countSub"></span>
+    </div>
+    <div class="tile">
+      <span class="lab" id="rightLab">Avant la sortie</span>
+      <span class="big" id="rightBig">–</span>
+      <span class="sub" id="rightSub"></span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><span id="barFill"></span></div>
+  </section>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="filters" role="group" aria-label="Filtrer" id="filters"></div>
+
+  <div id="content" class="sec"></div>
+
+  <div class="final" id="finalCard">
+    <span class="d">Mission finale · au cinéma le 16 décembre 2026</span>
+    <span class="t">Avengers : Doomsday</span>
+  </div>
+
+  <div class="foot">
+    <span>Ta progression est gardée sur cet appareil. Un titre coché l’est dans les deux onglets.</span>
+    <button type="button" id="reset">Tout décocher</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Doomsday tab ---------- */
+const DOOMSDAY = [
+  {id:"xmen1", t:"X-Men", y:2000, k:"Film", b:true, why:"Les X-Men d'origine, dont plusieurs reviennent dans Doomsday."},
+  {id:"xmen2", t:"X-Men 2", y:2003, k:"Film", b:true, why:"Suite directe, même équipe de mutants."},
+  {id:"cap1", t:"Captain America : First Avenger", y:2011, k:"Film", why:"Les origines de Steve Rogers et de Bucky."},
+  {id:"av1", t:"Avengers", y:2012, k:"Film", why:"La première réunion de l'équipe."},
+  {id:"av2", t:"Avengers : L'Ère d'Ultron", y:2015, k:"Film", b:true, why:"Arrivée de Wanda, Vision et Ultron. À voir en entier si tu fais VisionQuest."},
+  {id:"civil", t:"Captain America : Civil War", y:2016, k:"Film", why:"Pourquoi les Avengers se séparent. Cap, Bucky et Sam sont dans Doomsday."},
+  {id:"iw", t:"Avengers : Infinity War", y:2018, k:"Film", why:"Thanos et le claquement de doigts."},
+  {id:"eg", t:"Avengers : Endgame", y:2019, k:"Film", why:"La fin de la saga de l'Infinité. Steve donne le bouclier à Sam."},
+  {id:"wv", t:"WandaVision", y:2021, k:"Série · 9 ép.", why:"Le deuil de Wanda. Indispensable avant Doctor Strange 2."},
+  {id:"vq", t:"VisionQuest", y:2026, k:"Série · 8 ép.", b:true, why:"Suite de WandaVision avec Vision et Ultron. Pas confirmée comme utile pour Doomsday."},
+  {id:"fws", t:"Falcon et le Soldat de l'hiver", y:2021, k:"Série · 6 ép.", why:"Sam devient Captain America, Bucky tourne la page, Valentina apparaît."},
+  {id:"loki", t:"Loki · saison 1", y:2021, k:"Série · 6 ép.", why:"La clé pour comprendre le multivers."},
+  {id:"loki2", t:"Loki · saison 2", y:2023, k:"Série · 6 ép.", why:"Suite directe, toujours sur le multivers."},
+  {id:"bw", t:"Black Widow", y:2021, k:"Film", why:"Présente Yelena, l'héroïne de Thunderbolts*."},
+  {id:"sc", t:"Shang-Chi et la Légende des Dix Anneaux", y:2021, k:"Film", b:true, why:"Nouveau héros, lien léger avec la suite."},
+  {id:"nwh", t:"Spider-Man : No Way Home", y:2021, k:"Film", why:"Le multivers s'ouvre en grand."},
+  {id:"ds2", t:"Doctor Strange in the Multiverse of Madness", y:2022, k:"Film", why:"Suite directe de WandaVision, et encore du multivers."},
+  {id:"wf", t:"Black Panther : Wakanda Forever", y:2022, k:"Film", b:true, why:"Le Wakanda après la mort de T'Challa."},
+  {id:"dw", t:"Deadpool & Wolverine", y:2024, k:"Film", why:"Les univers X-Men et le multivers se croisent."},
+  {id:"bnw", t:"Captain America : Brave New World", y:2025, k:"Film", why:"Sam dans son nouveau rôle de Captain America."},
+  {id:"tb", t:"Thunderbolts*", y:2025, k:"Film", why:"La nouvelle équipe menée par Yelena et Bucky."},
+  {id:"ff", t:"Les 4 Fantastiques : Premiers pas", y:2025, k:"Film", why:"Directement lié à Fatalis, le méchant de Doomsday."}
+];
+const DD_IDS = new Set(DOOMSDAY.filter(i => !i.b).map(i => i.id));
+
+/* ---------- Full universe tab ---------- */
+/* k: f film | s série | a série animée | e épisode spécial ; u: fox | sony ; b: bonus */
+const F = (id, t, y, k, o) => Object.assign({id, t, y, k}, o || {});
+const BN = {b:true};
+const FULL = [
+  {title:"Avant le MCU", sub:"1992 → 2007", items:[
+    F("xmentas","X-Men : la série animée",1992,"a",BN),
+    F("blade","Blade 1, 2 et 3",1998,"f",BN),
+    F("xmen1","X-Men",2000,"f",{u:"fox"}),
+    F("sm1","Spider-Man",2002,"f",{u:"sony"}),
+    F("elektra","Daredevil",2003,"f",BN),
+    F("xmen2","X-Men 2",2003,"f",{u:"fox"}),
+    F("sm2","Spider-Man 2",2004,"f",{u:"sony"}),
+    F("elektra2","Elektra",2005,"f",BN),
+    F("ff2005","Les 4 Fantastiques",2005,"f",BN),
+    F("xmen3","X-Men : L'Affrontement final",2006,"f",{u:"fox"}),
+    F("sm3","Spider-Man 3",2007,"f",{u:"sony"}),
+    F("ff2007","Les 4 Fantastiques et le Surfer d'argent",2007,"f",BN)
+  ]},
+  {title:"Phase 1", sub:"2008 → 2012", items:[
+    F("im1","Iron Man",2008,"f"),
+    F("hulk","L'Incroyable Hulk",2008,"f"),
+    F("origins","X-Men Origins : Wolverine",2009,"f",{u:"fox"}),
+    F("im2","Iron Man 2",2010,"f"),
+    F("thor1","Thor",2011,"f"),
+    F("firstclass","X-Men : Le Commencement",2011,"f",{u:"fox"}),
+    F("cap1","Captain America : First Avenger",2011,"f"),
+    F("av1","Avengers",2012,"f"),
+    F("asm1","The Amazing Spider-Man",2012,"f",{u:"sony"})
+  ]},
+  {title:"Phase 2", sub:"2013 → 2015", items:[
+    F("im3","Iron Man 3",2013,"f"),
+    F("wolverine2","Wolverine : Le Combat de l'immortel",2013,"f",{u:"fox"}),
+    F("aos","Agents of S.H.I.E.L.D.",2013,"s",BN),
+    F("thor2","Thor : Le Monde des ténèbres",2013,"f"),
+    F("cap2","Captain America : Le Soldat de l'hiver",2014,"f"),
+    F("asm2","The Amazing Spider-Man 2",2014,"f",{u:"sony"}),
+    F("dofp","X-Men : Days of Future Past",2014,"f",{u:"fox"}),
+    F("gotg1","Les Gardiens de la Galaxie",2014,"f"),
+    F("carter","Agent Carter",2015,"s",BN),
+    F("dd1","Daredevil · saison 1",2015,"s"),
+    F("av2","Avengers : L'Ère d'Ultron",2015,"f"),
+    F("antman1","Ant-Man",2015,"f"),
+    F("jj","Jessica Jones",2015,"s",BN)
+  ]},
+  {title:"Phase 3", sub:"2016 → 2019", items:[
+    F("deadpool1","Deadpool",2016,"f",{u:"fox"}),
+    F("dd2","Daredevil · saison 2",2016,"s"),
+    F("civil","Captain America : Civil War",2016,"f"),
+    F("apocalypse","X-Men : Apocalypse",2016,"f",{u:"fox"}),
+    F("lc","Luke Cage",2016,"s",BN),
+    F("strange1","Doctor Strange",2016,"f"),
+    F("logan","Logan",2017,"f",{u:"fox"}),
+    F("if","Iron Fist",2017,"s",BN),
+    F("gotg2","Les Gardiens de la Galaxie Vol. 2",2017,"f"),
+    F("spidey1","Spider-Man : Homecoming",2017,"f"),
+    F("defenders","The Defenders",2017,"s"),
+    F("ragnarok","Thor : Ragnarok",2017,"f"),
+    F("punisher1","The Punisher · saison 1",2017,"s"),
+    F("bp1","Black Panther",2018,"f"),
+    F("iw","Avengers : Infinity War",2018,"f"),
+    F("deadpool2","Deadpool 2",2018,"f",{u:"fox"}),
+    F("antman2","Ant-Man et la Guêpe",2018,"f"),
+    F("venom1","Venom",2018,"f",{u:"sony",b:true}),
+    F("dd3","Daredevil · saison 3",2018,"s"),
+    F("spiderverse1","Spider-Man : New Generation",2018,"f",{u:"sony",b:true}),
+    F("punisher2","The Punisher · saison 2",2019,"s"),
+    F("cm","Captain Marvel",2019,"f"),
+    F("eg","Avengers : Endgame",2019,"f"),
+    F("darkphoenix","X-Men : Dark Phoenix",2019,"f",{u:"fox"}),
+    F("ffh","Spider-Man : Far From Home",2019,"f")
+  ]},
+  {title:"Phase 4", sub:"2020 → 2022", items:[
+    F("newmutants","Les Nouveaux Mutants",2020,"f",{u:"fox",b:true}),
+    F("wv","WandaVision",2021,"s"),
+    F("fws","Falcon et le Soldat de l'hiver",2021,"s"),
+    F("loki","Loki · saison 1",2021,"s"),
+    F("bw","Black Widow",2021,"f"),
+    F("whatif1","What If…? · saison 1",2021,"a",BN),
+    F("sc","Shang-Chi",2021,"f"),
+    F("venom2","Venom : Let There Be Carnage",2021,"f",{u:"sony",b:true}),
+    F("eternals","Les Éternels",2021,"f"),
+    F("hawkeye","Hawkeye",2021,"s"),
+    F("nwh","Spider-Man : No Way Home",2021,"f"),
+    F("moonknight","Moon Knight",2022,"s"),
+    F("ds2","Doctor Strange in the Multiverse of Madness",2022,"f"),
+    F("msmarvel","Ms. Marvel",2022,"s"),
+    F("thor4","Thor : Love and Thunder",2022,"f"),
+    F("iamgroot","Je s'appelle Groot",2022,"a",BN),
+    F("shehulk","She-Hulk : Avocate",2022,"s"),
+    F("werewolf","Werewolf by Night",2022,"e",BN),
+    F("wf","Black Panther : Wakanda Forever",2022,"f"),
+    F("gotgxmas","Les Gardiens de la Galaxie : Joyeuses Fêtes",2022,"e",BN)
+  ]},
+  {title:"Phase 5", sub:"2023 → 2025", items:[
+    F("antman3","Ant-Man et la Guêpe : Quantumania",2023,"f"),
+    F("gotg3","Les Gardiens de la Galaxie Vol. 3",2023,"f"),
+    F("spiderverse2","Spider-Man : Across the Spider-Verse",2023,"f",{u:"sony",b:true}),
+    F("secretinv","Secret Invasion",2023,"s"),
+    F("loki2","Loki · saison 2",2023,"s"),
+    F("marvels","The Marvels",2023,"f"),
+    F("whatif2","What If…? · saison 2",2023,"a",BN),
+    F("echo","Echo",2024,"s"),
+    F("xmen97","X-Men '97",2024,"a",BN),
+    F("dw","Deadpool & Wolverine",2024,"f"),
+    F("agatha","Agatha All Along",2024,"s"),
+    F("venom3","Venom : The Last Dance",2024,"f",{u:"sony",b:true}),
+    F("whatif3","What If…? · saison 3",2024,"a",BN),
+    F("fnspidey","Your Friendly Neighborhood Spider-Man",2025,"a",BN),
+    F("bnw","Captain America : Brave New World",2025,"f"),
+    F("ddba1","Daredevil : Born Again · saison 1",2025,"s"),
+    F("tb","Thunderbolts*",2025,"f"),
+    F("ironheart","Ironheart",2025,"s")
+  ]},
+  {title:"Phase 6", sub:"2025 → 2026", items:[
+    F("ff","Les 4 Fantastiques : Premiers pas",2025,"f"),
+    F("eyeswakanda","Eyes of Wakanda",2025,"a",BN),
+    F("zombies","Marvel Zombies",2025,"a",BN),
+    F("wonderman","Wonder Man",2026,"s"),
+    F("ddba2","Daredevil : Born Again · saison 2",2026,"s"),
+    F("spidey4","Spider-Man : Brand New Day",2026,"f"),
+    F("vq","VisionQuest",2026,"s"),
+    F("doomsday","Avengers : Doomsday",2026,"f")
+  ]}
+];
+const WHY = {
+  xmentas:"Le dessin animé culte, dont X-Men '97 est la suite.",
+  blade:"Le chasseur de vampires. Il fait un caméo plus tard.",
+  xmen1:"Wolverine rejoint l'équipe du professeur Xavier.",
+  sm1:"Peter Parker, version Tobey Maguire, devient Spider-Man.",
+  elektra:"Le premier Daredevil au cinéma, avec Ben Affleck.",
+  xmen2:"Les mutants face à une menace humaine.",
+  sm2:"Spider-Man contre le Docteur Octopus.",
+  elektra2:"Film solo sur la tueuse rencontrée dans Daredevil.",
+  ff2005:"La première version des 4 Fantastiques, avec Chris Evans.",
+  xmen3:"Le Phénix et un « remède » contre les mutations.",
+  sm3:"Venom, l'Homme-Sable et le Bouffon vert.",
+  ff2007:"La suite, avec le Surfer d'argent.",
+  im1:"Tony Stark construit son armure. Tout commence ici.",
+  hulk:"Bruce Banner en fuite. Le seul film avec Edward Norton.",
+  origins:"Le passé de Wolverine.",
+  im2:"Tony face aux conséquences. Arrivée de Black Widow.",
+  thor1:"Thor est banni sur Terre. Première apparition de Loki.",
+  firstclass:"La jeunesse de Xavier et Magnéto.",
+  cap1:"Steve Rogers devient Captain America pendant la guerre.",
+  av1:"La première réunion des Avengers, contre Loki.",
+  asm1:"Nouveau Spider-Man, avec Andrew Garfield.",
+  im3:"Tony après la bataille de New York, face au Mandarin.",
+  wolverine2:"Wolverine au Japon.",
+  aos:"Les agents du S.H.I.E.L.D. après Avengers.",
+  thor2:"Thor et Loki face aux Elfes noirs.",
+  cap2:"Steve face au mystérieux Soldat de l'hiver.",
+  asm2:"Spider-Man contre Electro.",
+  dofp:"Les deux générations d'X-Men réunies par le voyage dans le temps.",
+  gotg1:"Star-Lord forme une équipe de marginaux dans l'espace.",
+  carter:"Peggy Carter après la guerre.",
+  dd1:"Matt Murdock, avocat aveugle et justicier, contre le Caïd.",
+  av2:"Ultron, Wanda et Vision font leur entrée.",
+  antman1:"Scott Lang enfile le costume qui rétrécit.",
+  jj:"Détective privée aux super-pouvoirs, ton très sombre.",
+  deadpool1:"Les origines de Deadpool, humour trash.",
+  dd2:"Arrivée du Punisher et d'Elektra.",
+  civil:"Les Avengers se divisent. Arrivée de Spider-Man et Black Panther.",
+  apocalypse:"Les X-Men face au premier mutant.",
+  lc:"L'homme à la peau indestructible, à Harlem.",
+  strange1:"Un chirurgien découvre la magie.",
+  logan:"Le dernier chapitre de Wolverine, très sombre.",
+  if:"Danny Rand revient à New York avec un pouvoir mystique.",
+  gotg2:"Star-Lord rencontre son père.",
+  spidey1:"Le Spider-Man de Tom Holland, au lycée.",
+  defenders:"Daredevil, Jessica Jones, Luke Cage et Iron Fist réunis.",
+  ragnarok:"Thor et Hulk réunis, juste avant Infinity War.",
+  punisher1:"Frank Castle cherche qui a tué sa famille.",
+  bp1:"T'Challa devient roi du Wakanda.",
+  iw:"Tous les Avengers face à Thanos.",
+  deadpool2:"Deadpool monte sa propre équipe, X-Force.",
+  antman2:"Scott et Hope explorent le monde quantique.",
+  venom1:"Eddie Brock et le symbiote, avec Tom Hardy.",
+  dd3:"Matt brisé après The Defenders, de nouveau face au Caïd.",
+  spiderverse1:"Miles Morales et des Spider-Man venus d'autres univers.",
+  punisher2:"La dernière saison du Punisher.",
+  cm:"Carol Danvers dans les années 90. À voir avant Endgame.",
+  eg:"La fin de la saga de l'Infinité.",
+  darkphoenix:"Jean Grey et le Phénix. Fin de la saga X-Men de la Fox.",
+  ffh:"Peter en voyage en Europe, après Endgame.",
+  newmutants:"Jeunes mutants enfermés, ambiance horreur.",
+  whatif1:"Et si l'histoire du MCU s'était passée autrement ?",
+  sc:"Shang-Chi face à son père et aux Dix Anneaux.",
+  venom2:"Venom contre Carnage. Sa scène finale mène à No Way Home.",
+  eternals:"Des êtres immortels cachés sur Terre depuis des millénaires.",
+  hawkeye:"Clint Barton forme Kate Bishop, à Noël.",
+  moonknight:"Un homme aux identités multiples, lié à un dieu égyptien.",
+  msmarvel:"Kamala Khan, fan des Avengers, devient héroïne.",
+  thor4:"Thor face à Gorr. Jane Foster revient.",
+  iamgroot:"Courts épisodes avec bébé Groot.",
+  shehulk:"La cousine de Hulk, avocate. Comédie.",
+  werewolf:"Épisode d'horreur en noir et blanc.",
+  gotgxmas:"Les Gardiens préparent un Noël surprise pour Star-Lord.",
+  antman3:"Ant-Man coincé dans le monde quantique, face à Kang.",
+  gotg3:"Le passé de Rocket. Fin des Gardiens.",
+  spiderverse2:"Miles Morales à travers les univers.",
+  secretinv:"Nick Fury face aux Skrulls infiltrés sur Terre.",
+  marvels:"Captain Marvel, Monica Rambeau et Ms. Marvel ensemble.",
+  whatif2:"De nouvelles versions alternatives du MCU.",
+  echo:"Maya Lopez, vue dans Hawkeye, face au Caïd.",
+  xmen97:"La suite du dessin animé des années 90.",
+  agatha:"La sorcière de WandaVision revient.",
+  venom3:"La dernière aventure de Venom.",
+  whatif3:"La dernière saison de What If…?",
+  fnspidey:"Les débuts de Peter Parker, en animation.",
+  ddba1:"Le retour de Daredevil, suite de la série d'origine.",
+  ironheart:"Riri Williams, vue dans Wakanda Forever, construit son armure.",
+  eyeswakanda:"Les guerriers du Wakanda à travers l'histoire.",
+  zombies:"Les héros transformés en zombies.",
+  wonderman:"Un acteur aux super-pouvoirs à Hollywood.",
+  ddba2:"La suite de Born Again.",
+  spidey4:"Peter Parker, seul après No Way Home.",
+  vq:"Vision et Ultron, suite de WandaVision.",
+  doomsday:"Les Avengers face à Fatalis."
+};
+FULL.forEach(sec => sec.items.forEach(i => {
+  i.why = WHY[i.id] || (DOOMSDAY.find(d => d.id === i.id) || {}).why;
+}));
+
+const UNI = {fox:"X-Men", sony:"Spider-Man Sony"};
+const KIND = {f:["Film","k-film"], s:["Série","k-serie"], a:["Série animée","k-serie"], e:["Épisode spécial","k-serie"]};
+
+const LABEL = {must:"Indispensable", recap:"Résumé OK", bonus:"Bonus"};
+const KEY = "mission-doomsday-v1";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { done = {}; }
+/* migrate old single "Loki (2 saisons)" tick */
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){} }
+
+let tab = "doomsday";
+let filter = "all";
+const content = document.getElementById("content");
+
+function itemEl(it, num, opts) {
+  const isDone = !!done[it.id];
+  const li = document.createElement("li");
+  li.className = "item" + (isDone ? " done" : "") + (it.bonus ? " bonus-item" : "") + (it.b ? " soft" : "") + (opts.compact ? " compact" : "") + (it.final ? " final-item" : "");
+  let tags = "";
+  if (!opts.markDD && it.k.startsWith("Série")) tags += '<span class="chip k-serie">Série</span>';
+  if (!opts.markDD && it.b) tags += '<span class="chip soft-chip">★ Bonus</span>';
+  if (opts.markDD) {
+    if (it.k !== "f") tags += '<span class="chip ' + KIND[it.k][1] + '">' + KIND[it.k][0] + '</span>';
+    if (it.u) tags += '<span class="chip u-' + it.u + '">' + UNI[it.u] + '</span>';
+    if (it.b) tags += '<span class="chip soft-chip">★ Bonus</span>';
+  }
+  li.innerHTML =
+    '<label style="display:contents">' +
+      '<input type="checkbox" id="cb-' + tab + '-' + it.id + '"' + (isDone ? " checked" : "") + '>' +
+      '<span class="box" aria-hidden="true"><span class="n">' + num + '</span></span>' +
+      '<span>' +
+        '<span class="head"><span class="title">' + it.t + '</span><span class="meta">' + it.y + (!opts.markDD && it.k.startsWith("Série") && it.k.includes("·") ? ' · ' + it.k.split("·")[1].trim() : '') + '</span></span>' +
+        (it.why ? '<p class="why">' + it.why + '</p>' : '') +
+        (tags ? '<span class="tags">' + tags + '</span>' : '') +
+      '</span>' +
+    '</label>';
+  li.querySelector("input").addEventListener("change", (e) => {
+    if (e.target.checked) done[it.id] = true; else delete done[it.id];
+    save(); render();
+  });
+  if (filter === "todo" && isDone) li.classList.add("hidden");
+  if (filter === "must" && it.tag !== "must") li.classList.add("hidden");
+  if (filter === "dd" && !DD_IDS.has(it.id)) li.classList.add("hidden");
+  if (filter === "nobonus" && (it.bonus || it.b)) li.classList.add("hidden");
+  return li;
+}
+
+function setFilters(list) {
+  const box = document.getElementById("filters");
+  if (!list.some(f => f[0] === filter)) filter = "all";
+  box.innerHTML = "";
+  list.forEach(([key, lab]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "f-" + key; b.textContent = lab;
+    b.setAttribute("aria-pressed", key === filter ? "true" : "false");
+    b.addEventListener("click", () => { filter = key; render(); });
+    box.appendChild(b);
+  });
+}
+
+function setProgress(c, total, sub) {
+  document.getElementById("count").textContent = c + "/" + total;
+  document.getElementById("countSub").textContent = sub;
+  const pct = total ? Math.round(c / total * 100) : 0;
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("bar").setAttribute("aria-valuenow", pct);
+  return pct;
+}
+
+function daysTo(y, m, d) {
+  const target = new Date(y, m, d);
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((target - now) / 86400000);
+}
+
+function render() {
+  document.getElementById("tab-doomsday").setAttribute("aria-selected", tab === "doomsday");
+  document.getElementById("tab-complet").setAttribute("aria-selected", tab === "complet");
+  content.innerHTML = "";
+  const hdr = document.getElementById("hdr");
+
+  if (tab === "doomsday") {
+    hdr.className = "";
+    document.getElementById("kicker").textContent = "Dossier de mission · Agent Sarah";
+    document.getElementById("h1").textContent = "Ready for Doomsday";
+    document.getElementById("intro").textContent = "Tout ce qu'il faut voir avant la sortie d'Avengers : Doomsday, dans l'ordre. Coche au fur et à mesure.";
+    document.getElementById("legend").innerHTML = '<div class="note"><p><span class="chip soft-chip">★ Bonus</span> Facultatif : un résumé suffit ou tu peux sauter.</p></div>';
+    setFilters([["all","Tout"],["todo","À voir"],["nobonus","Sans bonus"]]);
+    const ol = document.createElement("ol");
+    let n = 0;
+    DOOMSDAY.forEach(it => ol.appendChild(itemEl(it, it.b ? "★" : ++n, {})));
+    content.appendChild(ol);
+    const pool = filter === "nobonus" ? DOOMSDAY.filter(i => !i.b) : DOOMSDAY;
+    setProgress(pool.filter(i => done[i.id]).length, pool.length, filter === "nobonus" ? "Sans les bonus" : "Bonus compris");
+    const d = daysTo(2026, 11, 16);
+    document.getElementById("rightLab").textContent = "Avant la sortie";
+    document.getElementById("rightBig").textContent = d > 0 ? d : (d === 0 ? "J-0" : "Sorti !");
+    document.getElementById("rightSub").textContent = "jours · 16 décembre 2026";
+    document.getElementById("finalCard").classList.remove("hidden");
+  } else {
+    hdr.className = "alt";
+    document.getElementById("kicker").textContent = "Checklist complète · Agent Sarah";
+    document.getElementById("h1").textContent = "Marvel Universe";
+    document.getElementById("intro").textContent = "Tous les films et séries, dans l’ordre de sortie. Regarde simplement de haut en bas.";
+    document.getElementById("legend").innerHTML =
+      '<div class="note">' +
+        '<p><span class="chip soft-chip">★ Bonus</span> Facultatif : tu peux sauter sans rien rater d’important.</p>' +
+        '<p><span class="chip u-fox">X-Men</span> <span class="chip u-sony">Spider-Man Sony</span> Films d’autres studios, qui avaient les droits. Hors MCU au départ, ils sont reliés aux Avengers par le multivers.</p>' +
+      '</div>';
+    setFilters([["all","Tout"],["todo","À voir"],["nobonus","Sans bonus"]]);
+    let n = 0, all = 0, c = 0, bc = 0;
+    FULL.forEach(sec => {
+      const wrap = document.createElement("div");
+      wrap.className = "sec";
+      const main = filter === "nobonus" ? sec.items.filter(i => !i.b) : sec.items;
+      const sc = main.filter(i => done[i.id]).length;
+      wrap.innerHTML = '<div class="sec-head"><h2>' + sec.title + '</h2><span class="sec-count">' + sec.sub + ' · ' + sc + '/' + main.length + '</span></div>';
+      const ol = document.createElement("ol");
+      sec.items.forEach(it => ol.appendChild(itemEl(it, it.b ? "★" : ++n, {compact: !it.why, markDD: true})));
+      if (!ol.querySelector("li:not(.hidden)")) wrap.classList.add("hidden");
+      wrap.appendChild(ol);
+      content.appendChild(wrap);
+      all += main.length; c += sc;
+    });
+    const pct = setProgress(c, all, filter === "nobonus" ? "Sans les bonus" : "Bonus compris");
+    document.getElementById("rightLab").textContent = "Univers terminé";
+    document.getElementById("rightBig").textContent = pct + "%";
+    document.getElementById("rightSub").textContent = "Prochain grand final : Secret Wars, décembre 2027";
+    document.getElementById("finalCard").classList.add("hidden");
+  }
+}
+
+function fromHash() {
+  tab = location.hash === "#complet" ? "complet" : "doomsday";
+  filter = "all";
+  render();
+}
+window.addEventListener("hashchange", fromHash);
+
+let armed = false;
+const resetBtn = document.getElementById("reset");
+resetBtn.addEventListener("click", () => {
+  if (!armed) { armed = true; resetBtn.textContent = "Confirmer ?"; setTimeout(() => { armed = false; resetBtn.textContent = "Tout décocher"; }, 3000); return; }
+  done = {}; save(); armed = false; resetBtn.textContent = "Tout décocher"; render();
+});
+
+fromHash();
+</script>
+</body>
+</html>
