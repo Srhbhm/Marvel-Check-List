@@ -310,26 +310,32 @@ const FULL = [
     F("marvels","The Marvels",2023,"f"),
     F("whatif2","What If…? · saison 2",2023,"a",BN),
     F("echo","Echo",2024,"s"),
-    F("xmen97","X-Men '97",2024,"a",BN),
+    F("xmen97","X-Men '97 · saison 1",2024,"a",BN),
     F("dw","Deadpool & Wolverine",2024,"f"),
     F("agatha","Agatha All Along",2024,"s"),
     F("venom3","Venom : The Last Dance",2024,"f",{u:"sony",b:true}),
     F("whatif3","What If…? · saison 3",2024,"a",BN),
-    F("fnspidey","Your Friendly Neighborhood Spider-Man",2025,"a",BN),
+    F("fnspidey","Your Friendly Neighborhood Spider-Man · saison 1",2025,"a",BN),
     F("bnw","Captain America : Brave New World",2025,"f"),
     F("ddba1","Daredevil : Born Again · saison 1",2025,"s"),
     F("tb","Thunderbolts*",2025,"f"),
     F("ironheart","Ironheart",2025,"s")
   ]},
-  {title:"Phase 6", sub:"2025 → 2026", items:[
+  {title:"Phase 6", sub:"2025 → 2027", items:[
     F("ff","Les 4 Fantastiques : Premiers pas",2025,"f"),
     F("eyeswakanda","Eyes of Wakanda",2025,"a",BN),
     F("zombies","Marvel Zombies",2025,"a",BN),
     F("wonderman","Wonder Man",2026,"s"),
     F("ddba2","Daredevil : Born Again · saison 2",2026,"s"),
+    F("punisherolk","The Punisher : One Last Kill",2026,"e",BN),
+    F("spidernoir","Spider-Noir",2026,"s",{u:"sony",b:true}),
+    F("xmen97s2","X-Men '97 · saison 2",2026,"a",BN),
     F("spidey4","Spider-Man : Brand New Day",2026,"f"),
     F("vq","VisionQuest",2026,"s"),
-    F("doomsday","Avengers : Doomsday",2026,"f")
+    F("doomsday","Avengers : Doomsday",2026,"f"),
+    F("fnspidey2","Your Friendly Neighborhood Spider-Man · saison 2",2027,"a",BN),
+    F("spiderverse3","Spider-Man : Beyond the Spider-Verse",2027,"f",{u:"sony",b:true}),
+    F("secretwars","Avengers : Secret Wars",2027,"f")
   ]}
 ];
 const WHY = {
@@ -425,7 +431,13 @@ const WHY = {
   ddba2:"La suite de Born Again.",
   spidey4:"Peter Parker, seul après No Way Home.",
   vq:"Vision et Ultron, suite de WandaVision.",
-  doomsday:"Les Avengers face à Fatalis."
+  doomsday:"Les Avengers face à Fatalis.",
+  punisherolk:"Épisode spécial : Frank Castle reprend du service après Born Again.",
+  spidernoir:"Un Spider-Man détective dans le New York des années 30, avec Nicolas Cage.",
+  xmen97s2:"La suite directe de X-Men '97.",
+  fnspidey2:"La suite des débuts de Peter Parker, en animation.",
+  spiderverse3:"La conclusion de la trilogie animée de Miles Morales.",
+  secretwars:"La suite et la conclusion de Doomsday, fin de la saga du Multivers."
 };
 FULL.forEach(sec => sec.items.forEach(i => {
   i.why = WHY[i.id] || (DOOMSDAY.find(d => d.id === i.id) || {}).why;
